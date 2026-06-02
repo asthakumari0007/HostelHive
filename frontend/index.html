@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelHive | Smart Hostel System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+    <div id="app">
+        <!-- Auth Section -->
+        <section id="auth-section" class="content-section">
+            <div class="glass-card login-card">
+                <div class="brand">
+                    <i class="fas fa-hotel"></i>
+                    <h1>Hostel<span>Hive</span></h1>
+                </div>
+                <div id="auth-forms">
+                    <div id="login-form">
+                        <h2>Welcome Back</h2>
+                        <input type="email" id="login-email" placeholder="Email Address">
+                        <input type="password" id="login-pass" placeholder="Password">
+                        <button onclick="auth.login()" class="primary-btn">Login</button>
+                        <p>Don't have an account? <a href="#" onclick="ui.toggleAuth(false)">Sign Up</a></p>
+                    </div>
+                    <div id="register-form" class="hidden">
+                        <h2>Join Hive</h2>
+                        <input type="text" id="reg-name" placeholder="Full Name">
+                        <input type="email" id="reg-email" placeholder="Email Address">
+                        <input type="password" id="reg-pass" placeholder="Password">
+                        <select id="reg-role">
+                            <option value="student">Student</option>
+                            <option value="warden">Warden</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button onclick="auth.register()" class="primary-btn">Register</button>
+                        <p>Already joined? <a href="#" onclick="ui.toggleAuth(true)">Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <section id="main-section" class="main-layout hidden">
+            <aside class="glass-sidebar">
+                <div class="nav-brand">
+                    <i class="fas fa-hotel"></i>
+                    <h1>Hostel<span>Hive</span></h1>
+                </div>
+                <ul class="nav-links">
+                    <li onclick="ui.showView('dashboard')"><i class="fas fa-chart-line"></i> <span>Dashboard</span></li>
+                    <li onclick="ui.showView('rooms')"><i class="fas fa-bed"></i> <span>Rooms</span></li>
+                    <li onclick="ui.showView('complaints')"><i class="fas fa-exclamation-triangle"></i> <span>Complaints</span></li>
+                    <li onclick="ui.showView('mess')"><i class="fas fa-utensils"></i> <span>Mess</span></li>
+                    <li onclick="ui.showView('payments')"><i class="fas fa-credit-card"></i> <span>Payments</span></li>
+                    <li onclick="ui.showView('notices')"><i class="fas fa-bullhorn"></i> <span>Notices</span></li>
+                    <li onclick="ui.showView('visitors')"><i class="fas fa-users"></i> <span>Visitors</span></li>
+                    <li onclick="ui.showView('reports')"><i class="fas fa-file-alt"></i> <span>Reports</span></li>
+                    <li id="warden-nav" onclick="ui.showView('attendance')"><i class="fas fa-user-check"></i> <span>Attendance</span></li>
+                    <li onclick="ui.showView('feedback')"><i class="fas fa-star"></i> <span>Feedback</span></li>
+                    <li onclick="ui.showView('settings')"><i class="fas fa-cog"></i> <span>Settings</span></li>
+                </ul>
+            </aside>
+
+            <div class="main-content">
+                <header class="top-header">
+                    <div class="search-bar" style="position: relative;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search everywhere..." oninput="window.handleSearch(event)" autocomplete="off">
+                        
+                        <!-- Search Dropdown -->
+                        <div class="glass-card" id="searchDropdown" style="display: none; position: absolute; top: 45px; left: 0; width: 350px; padding: 15px; z-index: 1000; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                            <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">Search Results</h4>
+                            <div id="searchResultsList" style="max-height: 300px; overflow-y: auto;">
+                                <!-- Results injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="header-right">
+                        <div class="notification-bell" id="notificationBell" style="position: relative; cursor: pointer;">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notificationBadge">3</span>
+                            
+                            <!-- Dropdown -->
+                            <div class="notification-dropdown glass-card" id="notificationDropdown" style="display: none; position: absolute; top: 40px; right: 0; width: 300px; padding: 15px; z-index: 100; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                                <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">Notifications</h4>
+                                <div id="notificationList" style="max-height: 250px; overflow-y: auto;">
+                                    <div style="padding: 10px 0; font-size: 0.9rem; text-align: center; color: var(--text-dim);">
+                                        No new notifications
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="nav-user">
+                            <div class="user-info">
+                                <div class="user-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="user-details">
+                                    <span id="user-display-name">User</span>
+                                    <span id="user-display-role" class="role-text">Role</span>
+                                </div>
+                            </div>
+                            <button onclick="auth.logout()" class="logout-btn" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+                        </div>
+                    </div>
+                </header>
+
+                <main id="content-area">
+                    <!-- Views will be injected here -->
+                </main>
+                
+                <footer class="main-footer">
+                    <p>&copy; 2024 HostelHive. All rights reserved.</p>
+                </footer>
+            </div>
+        </section>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-area"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
